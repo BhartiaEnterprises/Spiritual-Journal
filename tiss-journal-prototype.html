@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>My Spiritual Journey — TISS Practice Journal (Prototype)</title>
+<style>
+  :root{
+    --cream:#FAF6EF; --card:#FFFFFF; --ink:#3D3A34; --soft:#8A857B;
+    --sage:#7C9A83; --sage-deep:#5C7A64; --gold:#C9A85C; --lav:#A79BC8;
+    --line:#EEE8DC; --done:#7C9A83; --partial:#C9A85C; --notdone:#D8D2C6;
+    --radius:18px; --shadow:0 2px 14px rgba(90,80,60,.07);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:linear-gradient(180deg,#FBF8F1 0%,#F6F1E6 100%);color:var(--ink);
+    font-family:'Avenir Next','Segoe UI',system-ui,sans-serif;font-size:16px}
+  .phone{max-width:430px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:92px}
+  header.app{padding:26px 22px 6px}
+  h1,h2,h3{font-family:Georgia,'Times New Roman',serif;font-weight:500;margin:0}
+  .greet{font-size:26px;letter-spacing:.2px}
+  .sub{color:var(--soft);font-size:14px;margin-top:4px}
+  .section{padding:10px 18px}
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:14px;border:1px solid var(--line)}
+  .card h3{font-size:15px;letter-spacing:1.4px;text-transform:uppercase;color:var(--sage-deep);margin-bottom:12px}
+  .row{display:flex;align-items:center;justify-content:space-between;padding:12px 2px;border-bottom:1px solid var(--line);min-height:48px}
+  .row:last-child{border-bottom:none}
+  .row .label{display:flex;align-items:center;gap:12px;font-size:16px}
+  .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+  .chip{font-size:13px;color:var(--soft)}
+  .check{width:30px;height:30px;border-radius:50%;border:2px solid var(--notdone);display:flex;align-items:center;justify-content:center;
+    font-size:15px;color:#fff;cursor:pointer;transition:.2s;background:transparent;flex-shrink:0}
+  .check.done{background:var(--done);border-color:var(--done)}
+  .check.partial{background:var(--partial);border-color:var(--partial)}
+  .check.na{background:var(--notdone);border-color:var(--notdone);color:#fff}
+  .bigbtn{display:block;width:100%;padding:17px;border:none;border-radius:999px;font-size:17px;font-family:inherit;
+    background:linear-gradient(135deg,var(--sage) 0%,var(--sage-deep) 100%);color:#fff;cursor:pointer;box-shadow:0 4px 16px rgba(92,122,100,.28);margin:6px 0 16px}
+  .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}
+  .bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--sage),var(--gold))}
+  .muted{color:var(--soft);font-size:13.5px;line-height:1.5}
+  .stat3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center}
+  .stat3 b{display:block;font-size:22px;font-family:Georgia,serif;font-weight:500;color:var(--sage-deep)}
+  .stat3 span{font-size:12px;color:var(--soft)}
+  nav{position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:0 auto;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
+    border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 4px calc(12px + env(safe-area-inset-bottom))}
+  nav button{background:none;border:none;font-family:inherit;font-size:11.5px;color:var(--soft);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:62px;padding:4px}
+  nav button.active{color:var(--sage-deep);font-weight:600}
+  nav button .ic{font-size:21px}
+  .screen{display:none}.screen.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  /* matrix */
+  .matrix-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--line);background:#fff}
+  table.matrix{border-collapse:collapse;font-size:12px;min-width:100%}
+  table.matrix th,table.matrix td{border:1px solid var(--line);padding:5px 4px;text-align:center;min-width:26px}
+  table.matrix th.pr{text-align:left;position:sticky;left:0;background:#FCFAF4;min-width:118px;font-weight:600;font-size:12px;z-index:2}
+  table.matrix td{cursor:pointer;user-select:none}
+  td.s-done{background:#E4EEE6;color:var(--sage-deep)} td.s-partial{background:#F5EBD4;color:#9A7F35}
+  td.s-na{background:#F4F1EA;color:#B9B3A6} td.s-none{color:#D5CFC2}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--soft);margin:10px 2px}
+  .hdrfields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .hdrfields div{background:#FCFAF4;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:13px}
+  .hdrfields b{display:block;font-size:11px;color:var(--soft);text-transform:uppercase;letter-spacing:.8px;font-weight:600}
+  textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font-family:inherit;font-size:15px;background:#fff;resize:vertical;color:var(--ink)}
+  textarea:focus,input:focus{outline:2px solid #CFE0D3}
+  .toggle2{display:flex;background:#F1EDE2;border-radius:99px;padding:4px;margin-bottom:14px}
+  .toggle2 button{flex:1;border:none;border-radius:99px;padding:10px;font-family:inherit;font-size:14px;background:transparent;color:var(--soft);cursor:pointer}
+  .toggle2 button.on{background:#fff;color:var(--ink);box-shadow:0 1px 5px rgba(0,0,0,.08);font-weight:600}
+  .entry{border-left:3px solid var(--sage);padding:10px 12px;margin:10px 0;background:#FCFAF4;border-radius:0 12px 12px 0}
+  .entry small{color:var(--soft)}
+  .jmap{position:relative;padding-left:34px}
+  .jmap:before{content:'';position:absolute;left:12px;top:14px;bottom:14px;width:2px;background:linear-gradient(180deg,var(--sage),var(--gold),var(--lav))}
+  .jnode{position:relative;margin-bottom:22px}
+  .jnode:before{content:'';position:absolute;left:-28px;top:6px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--sage)}
+  .jnode.now:before{background:var(--gold);border-color:var(--gold);box-shadow:0 0 0 5px rgba(201,168,92,.22)}
+  .jnode.future:before{border-color:var(--notdone)}
+  .jnode h4{margin:0;font-family:Georgia,serif;font-weight:600;font-size:16px;letter-spacing:1px}
+  .jnode p{margin:3px 0 0;font-size:13.5px;color:var(--soft)}
+  .pill{display:inline-block;font-size:11px;background:#EFF4EF;color:var(--sage-deep);border-radius:99px;padding:3px 10px;margin-top:6px}
+  .vision{margin-bottom:14px}
+  .vision h4{font-family:Georgia,serif;font-weight:500;font-size:16px;margin:0 0 4px}
+  .vision p.q{font-size:13px;color:var(--soft);margin:0 0 8px;font-style:italic}
+  .tgrid{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+  .tgrid table{border-collapse:collapse;font-size:11.5px}
+  .tgrid th,.tgrid td{border:1px solid var(--line);padding:6px 6px;min-width:52px;text-align:center}
+  .tgrid th.cat{text-align:left;position:sticky;left:0;background:#FCFAF4;min-width:110px;z-index:2}
+  .tgrid td[contenteditable]{min-width:70px;text-align:left;font-size:12px}
+  .disclaimer{font-size:12px;color:var(--soft);background:#F7F3EA;border-radius:12px;padding:12px 14px;line-height:1.55;margin:6px 0 20px}
+  .lotus{display:block;margin:0 auto}
+  .savebtn{background:linear-gradient(135deg,var(--gold),#B08F45);box-shadow:0 4px 14px rgba(176,143,69,.3)}
+  .toast{position:fixed;bottom:104px;left:50%;transform:translateX(-50%);background:var(--ink);color:#FAF6EF;font-size:14px;padding:11px 22px;border-radius:99px;opacity:0;transition:.3s;pointer-events:none;z-index:9}
+  .toast.show{opacity:.94}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- ================= HOME ================= -->
+  <div class="screen active" id="scr-home">
+    <header class="app">
+      <svg class="lotus" width="46" height="30" viewBox="0 0 46 30" fill="none" aria-hidden="true">
+        <path d="M23 28C23 28 14 22 14 13C14 7 18 2 23 2C28 2 32 7 32 13C32 22 23 28 23 28Z" fill="#E4EEE6"/>
+        <path d="M23 28C23 28 8 26 4 17C10 14 18 16 23 22" fill="#F5EBD4"/>
+        <path d="M23 28C23 28 38 26 42 17C36 14 28 16 23 22" fill="#F5EBD4"/>
+        <path d="M23 28C23 28 14 22 14 13C14 7 18 2 23 2C28 2 32 7 32 13C32 22 23 28 23 28Z" stroke="#7C9A83" stroke-width="1.2"/>
+      </svg>
+      <h1 class="greet" style="text-align:center;margin-top:8px" id="greeting">Good Morning</h1>
+      <div class="sub" style="text-align:center">Thursday, 13 August · Meera · Level 2 Practitioner</div>
+    </header>
+
+    <div class="section">
+      <div class="card">
+        <h3>Today</h3>
+        <div id="todayList"></div>
+      </div>
+      <button class="bigbtn" onclick="go('practice');toast('Opening today’s practice record')">＋ Record Practice</button>
+
+      <div class="card">
+        <h3>My Journey</h3>
+        <div class="row" style="border:none;padding-top:2px">
+          <div>
+            <div style="font-family:Georgia,serif;font-size:17px">Level 2 Practitioner</div>
+            <div class="muted" style="margin-top:2px">Next official opportunity: <b>Level 3 — Sept retreat</b><br><span class="pill">Eligibility confirmed by your instructor</span></div>
+          </div>
+          <button class="check done" onclick="go('journey')" aria-label="Open journey">→</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>This Month</h3>
+        <div class="stat3">
+          <div><b>9/12</b><span>Practice days</span></div>
+          <div><b>10/12</b><span>Meditation</span></div>
+          <div><b>6</b><span>Self-healing</span></div>
+        </div>
+        <div class="bar" aria-hidden="true"><i style="width:75%"></i></div>
+        <p class="muted" style="margin:10px 0 0">A gentle rhythm is forming. Consistency, not perfection, carries the journey. 🌱</p>
+      </div>
+
+      <div class="card">
+        <h3>Evening Check-in</h3>
+        <p class="muted" style="margin:0 0 10px">A quiet minute to reconcile the day.</p>
+        <div id="checkinList"></div>
+        <textarea rows="2" placeholder="One insight from today…" style="margin-top:10px"></textarea>
+        <textarea rows="2" placeholder="One intention for tomorrow…" style="margin-top:8px"></textarea>
+        <button class="bigbtn savebtn" style="margin-top:12px" onclick="toast('Check-in saved. Rest well 🌙')">Save Check-in</button>
+      </div>
+
+      <p class="disclaimer">This journal supports spiritual and wellness practice management. It is not a substitute for qualified medical or mental-health care, and no claim is made that energy practices medically cure disease.</p>
+    </div>
+  </div>
+
+  <!-- ================= PRACTICE RECONCILIATION ================= -->
+  <div class="screen" id="scr-practice">
+    <header class="app">
+      <h1 class="greet" style="font-size:22px">Practice Reconciliation Report</h1>
+      <div class="sub">Tap a day to cycle ✓ done · ◐ partial · ○ not done · — n/a</div>
+    </header>
+    <div class="section">
+      <div class="hdrfields">
+        <div><b>Month</b>August</div><div><b>Year</b>2026</div>
+        <div><b>Practitioner</b>Meera S.</div><div><b>Level / Stage</b>Level 2</div>
+      </div>
+      <div class="toggle2">
+        <button class="on" onclick="matView(this,true)">Matrix</button>
+        <button onclick="matView(this,false)">Insights</button>
+      </div>
+      <div id="matrixView">
+        <div class="matrix-wrap"><table class="matrix" id="matrix"></table></div>
+        <div class="legend"><span style="color:var(--sage-deep)">✓ Completed</span><span style="color:#9A7F35">◐ Partial</span><span>○ Not done</span><span>— Not applicable</span></div>
+        <div class="card">
+          <h3>Month Footer</h3>
+          <div class="row"><span class="label">Donation amount</span><input type="text" value="—" style="width:110px;text-align:right"></div>
+          <div class="row"><span class="label">Book reading</span><input type="text" value="Ch. 4–6" style="width:110px;text-align:right"></div>
+          <div class="row"><span class="label">Service hours</span><input type="text" value="5" style="width:110px;text-align:right"></div>
+        </div>
+        <p class="muted">Practice rows are configured by your organization's administrators and may evolve with official terminology.</p>
+      </div>
+      <div id="insightsView" style="display:none">
+        <div class="card"><h3>Gentle Insights</h3>
+          <p class="muted" style="font-size:14.5px">You practiced on <b>9 of the first 12 days</b> this month.<br><br>
+          Your steadiest companion has been <b>meditation</b> — 10 sittings so far.<br><br>
+          <b>Forgiveness</b> practice appeared 3 times this week; you noted it felt "lighter each time."<br><br>
+          Three healing follow-ups remain open.<br><br>
+          <i>These reflections describe consistency only — the depth of your journey is yours and your teacher's to know.</i></p>
+        </div>
+        <div class="card"><h3>Consistency</h3>
+          <div class="row"><span class="label">Practice</span><span class="chip">75%</span></div><div class="bar"><i style="width:75%"></i></div>
+          <div class="row"><span class="label">Meditation</span><span class="chip">83%</span></div><div class="bar"><i style="width:83%"></i></div>
+          <div class="row"><span class="label">Self-healing</span><span class="chip">50%</span></div><div class="bar"><i style="width:50%"></i></div>
+          <div class="row"><span class="label">Reading</span><span class="chip">42%</span></div><div class="bar"><i style="width:42%"></i></div>
+          <div class="row"><span class="label">Service</span><span class="chip">33%</span></div><div class="bar"><i style="width:33%"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TARGETS ================= -->
+  <div class="screen" id="scr-targets">
+    <header class="app"><h1 class="greet" style="font-size:22px">Target Reconciliation</h1>
+      <div class="sub">Visions and annual targets — 2026</div></header>
+    <div class="section">
+      <div class="card vision"><h4>1-Year Vision</h4><p class="q">"What would I like to develop during the next year?"</p>
+        <textarea rows="3">Complete Level 3. Meditate daily. Establish a weekly healing practice for family and begin serving at monthly congregations.</textarea></div>
+      <div class="card vision"><h4>5-Year Vision</h4><p class="q">"Where would I like my spiritual journey, service and life to be?"</p>
+        <textarea rows="3">Steady TPA practice, mentoring newer students, and a life where service and livelihood support each other peacefully.</textarea></div>
+      <div class="card vision"><h4>10-Year Vision</h4><p class="q">"What kind of person would I like to become?"</p>
+        <textarea rows="3">Patient, generous, inwardly quiet. Someone whose presence itself is of service.</textarea></div>
+      <div class="card">
+        <h3>Annual Targets · Jan – Dec</h3>
+        <p class="muted" style="margin:0 0 10px">Tap a cell to edit. Add your own categories below.</p>
+        <div class="tgrid"><table id="tmatrix"></table></div>
+        <button class="bigbtn" style="margin-top:14px" onclick="addCategory()">＋ Add custom category</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= DO'S & DON'TS ================= -->
+  <div class="screen" id="scr-dd">
+    <header class="app"><h1 class="greet" style="font-size:22px">Do's &amp; Don'ts</h1>
+      <div class="sub">Conscious habits to practice, patterns to release</div></header>
+    <div class="section">
+      <div class="toggle2">
+        <button class="on" onclick="ddView(this,'do')">Do's</button>
+        <button onclick="ddView(this,'dont')">Don'ts</button>
+      </div>
+      <div class="card" id="ddPrompt">
+        <h3 id="ddTitle">Do's</h3>
+        <p class="q muted" id="ddQ" style="font-style:italic">"What actions, attitudes and habits should I consciously practice?"</p>
+        <textarea rows="2" id="ddObs" placeholder="Observation…"></textarea>
+        <textarea rows="2" id="ddCommit" placeholder="Commitment…" style="margin-top:8px"></textarea>
+        <div class="row" style="border:none"><span class="label">Follow-up date</span><input type="text" placeholder="e.g. 20 Aug" style="width:120px;text-align:right"></div>
+        <div class="row" style="border:none"><span class="label">Visible to my mentor</span>
+          <button class="check" id="ddShare" onclick="this.classList.toggle('done');this.textContent=this.classList.contains('done')?'✓':''" aria-label="share toggle"></button></div>
+        <button class="bigbtn savebtn" onclick="addDD()">Save Entry</button>
+      </div>
+      <div class="card">
+        <h3>Recent Entries</h3>
+        <div id="ddList"></div>
+      </div>
+      <div class="card">
+        <h3>Tonight</h3>
+        <textarea rows="2" placeholder="What I learned today…"></textarea>
+        <textarea rows="2" placeholder="What will I do differently tomorrow?" style="margin-top:8px"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= JOURNEY ================= -->
+  <div class="screen" id="scr-journey">
+    <header class="app"><h1 class="greet" style="font-size:22px">My Journey</h1>
+      <div class="sub">An ongoing path — never "completed"</div></header>
+    <div class="section">
+      <div class="card">
+        <div class="jmap">
+          <div class="jnode"><h4>DISCOVER</h4><p>Seminar · healing experience · first personal experience</p><span class="pill">Attended intro · Mar 2024</span></div>
+          <div class="jnode"><h4>LEARN</h4><p>Level 1 → Level 2 → Level 3</p><span class="pill">Level 2 · verified Jan 2026</span></div>
+          <div class="jnode now"><h4>PRACTICE</h4><p>Self-healing + healing others (as training permits)</p><span class="pill">You are here 🌿</span></div>
+          <div class="jnode now"><h4>MEDITATE</h4><p>Twin Heart + approved advanced practices</p><span class="pill">10 sittings this month</span></div>
+          <div class="jnode future"><h4>DEVELOP</h4><p>Virtues · TPA stages (as officially configured) · reflection</p></div>
+          <div class="jnode future"><h4>SERVE</h4><p>Service · contribution · helping others</p></div>
+          <div class="jnode future"><h4>SHARE</h4><p>Instructor journey · finding and guiding students</p></div>
+          <div class="jnode future"><h4>CONTINUE …</h4><p>Spiritual development is a lifelong unfolding.</p></div>
+        </div>
+      </div>
+      <p class="muted" style="padding:0 6px">Stages, courses and TPA levels shown here are configured by authorized administrators. Access to further teachings follows official eligibility — never an automatic unlock.</p>
+    </div>
+  </div>
+
+  <nav>
+    <button class="active" data-s="home" onclick="go('home',this)"><span class="ic">🏠</span>Home</button>
+    <button data-s="practice" onclick="go('practice',this)"><span class="ic">🧘</span>Practice</button>
+    <button data-s="targets" onclick="go('targets',this)"><span class="ic">🎯</span>Targets</button>
+    <button data-s="dd" onclick="go('dd',this)"><span class="ic">📖</span>Do/Don't</button>
+    <button data-s="journey" onclick="go('journey',this)"><span class="ic">🌿</span>Journey</button>
+  </nav>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ------- in-memory prototype state (no browser storage used) ------- */
+const $=s=>document.querySelector(s);
+function go(name,btn){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $('#scr-'+name).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.s===name));
+  window.scrollTo({top:0});}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+const hr=new Date().getHours();$('#greeting').textContent=hr<12?'Good Morning':hr<17?'Good Afternoon':'Good Evening';
+
+/* TODAY list */
+const today=[["Practice","Level 2 practices",'--sage'],["Meditation","Twin Heart · evening",'--lav'],
+ ["Self-Healing","20 min",'--gold'],["Healing follow-ups","2 due (Ravi, Anita)",'--sage'],
+ ["Virtue reflection","Patience",'--lav'],["Reading","Ch. 6 · 10 pages",'--gold'],["Service","Optional today",'--sage']];
+$('#todayList').innerHTML=today.map((t,i)=>`<div class="row">
+  <span class="label"><span class="dot" style="background:var(${t[2]})"></span><span>${t[0]}<br><span class="chip">${t[1]}</span></span></span>
+  <button class="check" onclick="cyc(this)" aria-label="mark ${t[0]}"></button></div>`).join('');
+function cyc(el){ if(el.classList.contains('done')){el.classList.remove('done');el.classList.add('partial');el.textContent='◐';}
+ else if(el.classList.contains('partial')){el.classList.remove('partial');el.textContent='';}
+ else {el.classList.add('done');el.textContent='✓';}}
+
+/* evening check-in */
+const q=["Did I practice today?","Did I meditate?","Did I do self-healing?","Did I heal someone?","Did I read?","Did I perform service?","Did I consciously practice my virtues?"];
+$('#checkinList').innerHTML=q.map(x=>`<div class="row"><span class="label" style="font-size:15px">${x}</span><button class="check" onclick="cyc(this)"></button></div>`).join('');
+
+/* ------- Reconciliation matrix ------- */
+const practices=["PMP","Pranayama","Tibetan Blue Tetrahedron","Rooting","Med. on Atma","Kundalini Yoga","Dhyan Yoga","Lord's Prayer","Reversing Technique","Practice the Virtues","Sharanagati","Transmutation","Forgiveness","KS","Scanning","Level Practice"];
+const DAYS=31, states=['','done','partial','na'];   // '' = not done
+const sym={done:'✓',partial:'◐',na:'—','':'○'};
+const grid=practices.map(()=>Array.from({length:DAYS},()=>''));
+/* seed a believable first 12 days */
+practices.forEach((p,r)=>{for(let d=0;d<12;d++){const roll=Math.abs(Math.sin(r*7+d*3));grid[r][d]=roll>.62?'done':roll>.45?'partial':roll>.30?'':'na';}});
+function drawMatrix(){
+  let h='<tr><th class="pr">Practice</th>'; for(let d=1;d<=DAYS;d++)h+=`<th>${d}</th>`; h+='</tr>';
+  practices.forEach((p,r)=>{h+=`<tr><th class="pr">${p}</th>`;
+    for(let d=0;d<DAYS;d++){const s=grid[r][d];h+=`<td class="s-${s||'none'}" onclick="tapCell(${r},${d},this)">${sym[s]}</td>`;}
+    h+='</tr>';});
+  $('#matrix').innerHTML=h;}
+function tapCell(r,d,el){const i=(states.indexOf(grid[r][d])+1)%states.length;grid[r][d]=states[i];
+  el.className='s-'+(grid[r][d]||'none');el.textContent=sym[grid[r][d]];}
+drawMatrix();
+function matView(btn,showMatrix){btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  $('#matrixView').style.display=showMatrix?'block':'none';$('#insightsView').style.display=showMatrix?'none':'block';}
+
+/* ------- Targets matrix ------- */
+const months=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+let cats=['Practice','Meditation','Healing','Courses','Retreats','Virtues','Service','Reading','Teaching','Financial discipline','Relationships','Physical wellbeing','Personal development'];
+const seeds={'Practice':{0:'Daily PMP',7:'Add Rooting'},'Meditation':{0:'3×/wk',5:'Daily',7:'Daily'},'Courses':{8:'Level 3'},'Retreats':{3:'Spring retreat',8:'Sept retreat'},'Service':{7:'5 hrs'},'Reading':{7:'Finish book 2'}};
+function drawTargets(){let h='<tr><th class="cat">Category</th>'+months.map(m=>`<th>${m}</th>`).join('')+'</tr>';
+  cats.forEach(c=>{h+=`<tr><th class="cat">${c}</th>`;
+    for(let m=0;m<12;m++){const v=(seeds[c]&&seeds[c][m])||'';h+=`<td contenteditable="true" spellcheck="false">${v}</td>`;}h+='</tr>';});
+  $('#tmatrix').innerHTML=h;}
+drawTargets();
+function addCategory(){const n=prompt('New category name');if(n){cats.push(n);drawTargets();toast('Category added');}}
+
+/* ------- Do's & Don'ts ------- */
+let ddMode='do';
+const ddEntries=[
+ {k:'do',date:'11 Aug',obs:'Morning practice before checking my phone kept the whole day calmer.',commit:'Phone stays off until after PMP.',shared:true},
+ {k:'dont',date:'9 Aug',obs:'Spoke sharply when tired after work.',commit:'Pause and take three breaths before responding in the evening.',shared:false}];
+function ddView(btn,mode){ddMode=mode;btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  $('#ddTitle').textContent=mode==='do'?"Do's":"Don'ts";
+  $('#ddQ').textContent=mode==='do'?'"What actions, attitudes and habits should I consciously practice?"':'"What behaviours or patterns should I reduce or avoid?"';
+  drawDD();}
+function drawDD(){$('#ddList').innerHTML=ddEntries.filter(e=>e.k===ddMode).map(e=>
+ `<div class="entry"><small>${e.date} · ${e.shared?'Shared with mentor':'Private'}</small><br>${e.obs}<br><b style="font-size:13.5px">Commitment:</b> <span style="font-size:14px">${e.commit}</span></div>`).join('')||'<p class="muted">No entries yet — begin gently.</p>';}
+function addDD(){const obs=$('#ddObs').value.trim(),com=$('#ddCommit').value.trim();
+ if(!obs&&!com){toast('Write a small observation first');return;}
+ ddEntries.unshift({k:ddMode,date:'13 Aug',obs:obs||'—',commit:com||'—',shared:$('#ddShare').classList.contains('done')});
+ $('#ddObs').value='';$('#ddCommit').value='';drawDD();toast('Saved with care ✨');}
+drawDD();
+</script>
+</body>
+</html>
